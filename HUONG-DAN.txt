@@ -1,0 +1,15 @@
+HƯỚNG DẪN ĐƯA THIỆP LÊN MẠNG
+
+1. Kết nối lưu bút (Formspree)
+   - Đăng ký tại https://formspree.io, bấm "New form".
+   - Link form có dạng https://formspree.io/f/abcdwxyz
+   - Mở file cauhinh.js bằng Notepad, điền: const FORMSPREE_ID = "abcdwxyz";
+   - Lưu lại, mở thiệp và gửi thử 1 lời nhắn để kiểm tra email.
+
+2. Đổi nhạc (nếu muốn)
+   - Chép file mp3 vào thư mục này và đặt tên là nhac.mp3 (ghi đè file cũ).
+
+3. Đăng lên mạng
+   - Giải nén, vào https://app.netlify.com/drop (đăng ký miễn phí),
+     kéo thả cả thư mục thiep vào. Netlify sẽ cho bạn một đường link để gửi khách.
+   - Cũng có thể dùng GitHub Pages hoặc hosting bất kỳ.
