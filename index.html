@@ -78,6 +78,17 @@ textarea{resize:vertical;min-height:76px}
 .fab.playing svg{animation:spin 6s linear infinite}
 #vName{top:492px;height:50px;display:flex;align-items:flex-end;justify-content:center;line-height:1.2;font-size:32px;color:#ffe895}
 @media (prefers-reduced-motion:reduce){.play .a{animation:none;opacity:1}.fab svg,#nav button.ready{animation:none!important}.page{transform:none!important}}
+/* xác nhận tham dự */
+#p5 .stage{top:calc(50% - 55px);transform:translate(-50%,-50%) scale(var(--k5))}
+#rsvpBtn{display:none;position:fixed;left:50%;bottom:60px;transform:translateX(-50%);z-index:15;white-space:nowrap;padding:9px 24px;font-size:16px}
+#rsvp{margin:auto;border:0;background:none;padding:0;width:calc(100% - 32px);max-width:420px;max-height:calc(100% - 32px)}
+#rsvp::backdrop{background:#000a}
+#rsvp h2{font-family:Lobster,cursive;font-weight:400;color:#c20f1a;font-size:26px;margin-bottom:8px}
+#rsvp label{display:flex;gap:10px;align-items:center;font-size:16px;border:1px solid #cbbba6;border-radius:10px;background:#fff;padding:12px;margin:10px 0}
+#rsvp input{width:auto;accent-color:#c20f1a}
+#rsvp .btn{margin-top:10px}
+#rsvpMsg{min-height:20px;margin-top:10px;font-size:14px;color:#a00}
+#rsvpClose{margin-top:6px;background:none;border:0;color:#47352b;text-decoration:underline;font-size:14px;padding:8px}
 </style></head><body>
 <div id="pre" role="status"><img src="assets/logo.webp" alt="" width="120"><i></i><span>Đang mở thiệp...</span></div>
 <div id="bar"></div><div id="hint">Chạm màn hình để hiện nhanh • Vuốt để chuyển trang</div>
@@ -120,6 +131,17 @@ textarea{resize:vertical;min-height:76px}
 <button class="fab" id="mute" aria-label="Bật/tắt nhạc">♫</button>
 <button class="fab" id="menu" aria-label="Mục lục">☰</button>
 <div id="nav"><button id="prev">‹ Trước</button><button id="next">Tiếp ›</button></div>
+<button class="btn" id="rsvpBtn">✓ Xác nhận tham dự</button>
+<dialog id="rsvp">
+  <form class="card" id="rsvpForm">
+    <h2>Xác nhận tham dự</h2>
+    <p>Quý vị sẽ cùng chung vui với Xứ đoàn chứ ạ?</p>
+    <div id="rsvpList"></div>
+    <button class="btn" id="rsvpSend">Gửi xác nhận</button>
+    <p id="rsvpMsg" role="status"></p>
+    <button type="button" id="rsvpClose">Đóng</button>
+  </form>
+</dialog>
 <div id="shade"></div>
 <aside id="side"><h3>Xem lại thiệp</h3></aside>
 
@@ -202,7 +224,7 @@ let ready, hinted=false, hintT;
 function bar(sec){const b=$('#bar');b.getAnimations().forEach(a=>a.cancel());if(sec)b.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:sec*1000,fill:'forwards'})}
 const nudge=()=>$('#next').classList.add('ready');
 const shade=on=>{$('#side').classList.toggle('show',on);$('#shade').classList.toggle('show',on)};
-function size(){const r=document.documentElement;r.style.setProperty('--k',Math.min(innerWidth/810,(innerHeight-60)/1440));r.style.setProperty('--h',$('.head').clientWidth/810)}
+function size(){const r=document.documentElement;r.style.setProperty('--k',Math.min(innerWidth/810,(innerHeight-60)/1440));r.style.setProperty('--k5',Math.min(innerWidth/810,(innerHeight-110)/1440));r.style.setProperty('--h',$('.head').clientWidth/810)}
 
 function shrink(e,max,base){e.style.fontSize=base+'px';while(e.scrollWidth>max&&base>14)e.style.fontSize=(--base)+'px'}
 function personalise(){
@@ -215,6 +237,7 @@ function personalise(){
 function show(id,instant){
   clearTimeout(timer);clearTimeout(ready);clearTimeout(hintT);bar(0);shade(false);$('#next').classList.remove('ready');$('#hint').classList.remove('show');
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  $('#rsvpBtn').style.display=(id==='p5'&&guest.name)?'block':'none';
   cur=id; const p=$('#'+id); p.classList.remove('play','full');
   let before=true; document.querySelectorAll('.page').forEach(q=>{if(q===p)before=false;q.classList.toggle('prev',before)});
   void p.offsetWidth; p.classList.add('on'); p.scrollTop=0;
@@ -245,6 +268,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)au.pause();
 
 build(); size(); addEventListener('resize',size);
 TABS.forEach((t,i)=>{const b=el($('#side'),'button','',null,t);b.dataset.id=ORDER[i];b.onclick=()=>{review=true;show(ORDER[i],true)}});
+el($('#side'),'button','',null,'✓ Xác nhận tham dự').onclick=()=>{shade(false);openRsvp()};
 el($('#side'),'button','',null,'✎ Đổi quý danh').onclick=()=>{show('ask')};
 el($('#side'),'button','',null,'↻ Xem lại câu chuyện từ đầu').onclick=()=>{review=false;show('p1')};
 $('#menu').onclick=()=>{clearTimeout(timer);bar(0);shade(true)};
@@ -257,21 +281,42 @@ $('#next').onclick=()=>{const n=ORDER[ORDER.indexOf(cur)+1];show(n,review&&seen.
 // chạm vào trang để hiện đầy đủ ngay
 ['p2','p3','p4','p5'].forEach(id=>$('#'+id).onclick=()=>{const p=$('#'+id);if(p.classList.contains('play')){clearTimeout(timer);p.classList.replace('play','full');bar(0);clearTimeout(ready);nudge()}});
 
+/* dán link Web App của Google Apps Script vào giữa 2 dấu nháy */
+const SHEET_URL='https://script.google.com/macros/s/AKfycbzFbDmRitk7rgDYAuocZE2CK5fZr5YQe4lgxsw1NNs6txaukWq2_rhB0tKX2WqYWRM6/exec';
+async function gui(fd){
+  const r=await fetch(SHEET_URL,{method:'POST',body:new URLSearchParams(fd)});
+  if(!r.ok||!(await r.json()).ok)throw 0;
+}
 $('#form').onsubmit=async e=>{e.preventDefault();const msg=$('#msg'),btn=$('#send'),fd=new FormData(e.target);
   if(![...e.target.querySelectorAll('textarea')].some(t=>t.value.trim())){msg.textContent='Xin Quý vị viết ít nhất một dòng ạ.';return}
-  if(!FORMSPREE_ID){msg.textContent='Lưu bút chưa được kết nối (chưa điền FORMSPREE_ID trong cauhinh.js).';return}
+  if(!SHEET_URL){msg.textContent='Lưu bút chưa được kết nối (chưa điền SHEET_URL).';return}
   fd.append('Vai trò',guest.role);fd.append('Quý danh',guest.name);fd.append('_subject',`Lưu bút 20 năm: ${guest.role} ${guest.name}`);
   btn.disabled=true;msg.textContent='Đang gửi…';
-  try{const r=await fetch('https://formspree.io/f/'+FORMSPREE_ID,{method:'POST',body:fd,headers:{Accept:'application/json'}});
-    if(!r.ok)throw 0; e.target.reset();e.target.style.display='none';$('#sent').style.display='block';msg.textContent='';$('#sent').scrollIntoView({behavior:'smooth'});
+  try{await gui(fd);
+    e.target.reset();e.target.style.display='none';$('#sent').style.display='block';msg.textContent='';$('#sent').scrollIntoView({behavior:'smooth'});
+  }catch{msg.textContent='Chưa gửi được, xin Quý vị thử lại sau ít phút ạ.'}
+  btn.disabled=false};
+/* xác nhận tham dự: sửa tên 2 buổi ở đây */
+const BUOI_1='Thánh Lễ Tạ Ơn', BUOI_2='Tiệc Mừng';
+[`Chỉ ${BUOI_1}`,`Chỉ ${BUOI_2}`,'Tham dự cả hai','Rất tiếc, không tham dự được'].forEach(c=>{
+  const l=el($('#rsvpList'),'label',''), i=el(l,'input','');i.type='radio';i.name='Tham dự';i.value=c;i.required=true;l.append(c)});
+const openRsvp=()=>{clearTimeout(timer);bar(0);$('#rsvpMsg').textContent='';$('#rsvp').showModal()};
+$('#rsvpBtn').onclick=openRsvp;
+$('#rsvpClose').onclick=()=>$('#rsvp').close();
+$('#rsvpForm').onsubmit=async e=>{e.preventDefault();const msg=$('#rsvpMsg'),btn=$('#rsvpSend'),fd=new FormData(e.target);
+  if(!SHEET_URL){msg.textContent='Chưa kết nối được (chưa điền SHEET_URL).';return}
+  fd.append('Vai trò',guest.role);fd.append('Quý danh',guest.name);fd.append('_subject',`RSVP: ${guest.role} ${guest.name} – ${fd.get('Tham dự')}`);
+  btn.disabled=true;msg.textContent='Đang gửi…';
+  try{await gui(fd);
+    msg.textContent='Xứ đoàn đã nhận được xác nhận. Chúng con cảm ơn ạ!';
   }catch{msg.textContent='Chưa gửi được, xin Quý vị thử lại sau ít phút ạ.'}
   btn.disabled=false};
 $('#again').onclick=()=>{$('#sent').style.display='none';$('#form').style.display='block'};
 
-addEventListener('keydown',e=>{if(!guest.name||['p1','ask'].includes(cur)||e.target.closest('input,textarea,select')||$('#side').classList.contains('show'))return;
+addEventListener('keydown',e=>{if(!guest.name||['p1','ask'].includes(cur)||e.target.closest('input,textarea,select,dialog')||$('#side').classList.contains('show'))return;
   if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight'&&cur!=='p6')$('#next').click()});
 let sx=null,sy=0;
-addEventListener('touchstart',e=>{sx=null;if(e.touches.length>1||!guest.name||['p1','ask'].includes(cur)||e.target.closest('input,textarea,select,#side,#shade'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+addEventListener('touchstart',e=>{sx=null;if(e.touches.length>1||!guest.name||['p1','ask'].includes(cur)||e.target.closest('input,textarea,select,dialog,#rsvpBtn,#side,#shade'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
   if(Math.abs(dx)<=50||Math.abs(dx)<=Math.abs(dy))return;
   if(dx>0)$('#prev').click();else if(cur!=='p6')$('#next').click()},{passive:true});
