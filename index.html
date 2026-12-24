@@ -105,6 +105,10 @@ textarea{resize:vertical;min-height:76px}
 #rsvp .btn{margin-top:10px}
 #rsvpMsg{min-height:20px;margin-top:10px;font-size:14px;color:#a00}
 #rsvpClose{margin-top:6px;background:none;border:0;color:#47352b;text-decoration:underline;font-size:14px;padding:8px}
+/* màn hình rất hẹp: thu nút để không đè nhau */
+@media (max-width:359px){#nav{gap:4px}#nav button{padding:0 8px;font-size:12px}.fab{width:38px;height:38px;bottom:11px}#mute{left:6px}#menu{right:6px}}
+/* điện thoại xoay ngang thì chữ quá nhỏ: nhắc xoay dọc */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){body:has(#p1.on,#p2.on,#p3.on,#p4.on,#p5.on)::after{content:'Xin xoay dọc điện thoại để xem thiệp ạ';position:fixed;inset:0;z-index:35;background:#041a3d;color:#ffe797;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px}}
 </style></head><body>
 <div id="pre" role="status"><img src="assets/logo.webp" alt="" width="120"><i></i><span>Đang mở thiệp...</span></div>
 <div id="bar"></div><div id="hint">Chạm màn hình để hiện nhanh • Vuốt để chuyển trang</div>
@@ -324,8 +328,10 @@ $('#next').onclick=()=>{const n=ORDER[ORDER.indexOf(cur)+1];show(n,review&&seen.
 
 /* dán link Web App của Google Apps Script vào giữa 2 dấu nháy */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbxn9zGSMuom8DJk6IW-YWM6FlEdwvOFMz8QSqh7vQYznJncz_G3D6B8ltqL1VimxmaP/exec';
+/* mạng treo quá lâu thì báo lỗi để khách bấm gửi lại */
+const hetGio=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 async function gui(fd){
-  const r=await fetch(SHEET_URL,{method:'POST',body:new URLSearchParams(fd)});
+  const r=await fetch(SHEET_URL,{method:'POST',body:new URLSearchParams(fd),signal:hetGio(20000)});
   if(!r.ok||!(await r.json()).ok)throw 0;
 }
 $('#form').onsubmit=async e=>{e.preventDefault();const msg=$('#msg'),btn=$('#send'),fd=new FormData(e.target);
@@ -343,15 +349,15 @@ const BUOI_1='Thánh Lễ Tạ Ơn', BUOI_2='Giao lưu và hoan ca';
   const l=el($('#rsvpList'),'label',''), i=el(l,'input','');i.type='radio';i.name='Tham dự';i.value=c;i.required=true;l.append(c)});
 /* hạn xác nhận, địa điểm, giờ: sửa ở đây */
 const HAN='30/12/2026';
-const DIA_DIEM='Nhà thờ Giáo xứ Vườn Chuối';
+const DIA_DIEM='Nhà thờ Vườn Chuối, 199/40/6 Cách Mạng Tháng Tám, phường Bàn Cờ, TP. Hồ Chí Minh';
 const REGINA='Cộng đoàn Regina, 362 Nguyễn Đình Chiểu, Phường Bàn Cờ, TP. Hồ Chí Minh';
-const GIO_BAT_DAU='', GIO_KET_THUC=''; /* ví dụ '17:30' và '20:00'; để trống = cả ngày */
+const GIO_BAT_DAU='07:45', GIO_KET_THUC='09:15';
 $('#rsvpHan').textContent=HAN?`Xin Quý vị phản hồi trước ngày ${HAN}.`:'';
 $('#chiDuong').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(DIA_DIEM);
 $('#mapRegina').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(REGINA);
 const ngayGio=g=>'20270103T'+g.replace(':','').padStart(4,'0')+'00';
 $('#themLich').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Thánh Lễ tạ ơn – 20 năm Xứ đoàn TNTT Hiển Linh',
-  dates:GIO_BAT_DAU&&GIO_KET_THUC?ngayGio(GIO_BAT_DAU)+'/'+ngayGio(GIO_KET_THUC):'20270103/20270104',ctz:'Asia/Ho_Chi_Minh',location:DIA_DIEM});
+  dates:GIO_BAT_DAU&&GIO_KET_THUC?ngayGio(GIO_BAT_DAU)+'/'+ngayGio(GIO_KET_THUC):'20270103/20270104',ctz:'Asia/Ho_Chi_Minh',location:DIA_DIEM,details:'Giao lưu và hoan ca lúc 18g45 cùng ngày tại Cộng đoàn Regina, 362 Nguyễn Đình Chiểu.'});
 /* không tham dự thì khỏi hỏi số người */
 $('#rsvpList').onchange=e=>{const vang=e.target.value.includes('không'),o=$('#soNguoi');o.disabled=vang;o.hidden=vang;$('.so').hidden=vang};
 const openRsvp=()=>{clearTimeout(timer);bar(0);$('#rsvpMsg').textContent='';$('#rsvp').showModal()};
