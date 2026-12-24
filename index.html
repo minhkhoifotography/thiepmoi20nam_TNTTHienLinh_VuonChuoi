@@ -40,6 +40,14 @@ label{display:block;text-align:left;font-weight:700;font-size:14px;margin:14px 0
 select,input,textarea{width:100%;font:16px OS,sans-serif;padding:11px 12px;border:1px solid #cbbba6;border-radius:10px;background:#fff;color:#2d211a}
 textarea{resize:vertical;min-height:76px}
 .card .btn{margin-top:22px;width:100%}
+/* màn hỏi quý danh hiện dần từng phần */
+#ask.on .card{animation:zoom .8s var(--e) both}
+#ask.on .card>*{animation:up .7s var(--e) both}
+#ask.on .card>:nth-child(1){animation-delay:.35s}
+#ask.on .card>:nth-child(2),#ask.on .card>:nth-child(3){animation-delay:.65s}
+#ask.on .card>:nth-child(4),#ask.on .card>:nth-child(5){animation-delay:.85s}
+#ask.on .card>:nth-child(6){animation-delay:1.1s}
+@media (prefers-reduced-motion:reduce){#ask.on .card,#ask.on .card>*{animation:none}}
 /* thiệp mời */
 .role,.name{position:absolute;left:60px;width:690px;text-align:center;font-weight:800;color:#ffe797;white-space:nowrap}
 /* lưu bút */
@@ -290,7 +298,7 @@ $('#menu').onclick=()=>{clearTimeout(timer);bar(0);shade(true)};
 $('#shade').onclick=()=>shade(false);
 $('#openBtn').onclick=()=>guest.name?show('p2'):show('ask');
 $('#who').onsubmit=e=>{e.preventDefault();const name=$('#name').value.trim();if(!name){$('#name').value='';$('#name').reportValidity();return}
-  guest={role:$('#role').value,name};try{localStorage.setItem('khach',JSON.stringify(guest))}catch{}personalise();$('#menu').style.display='block';review=false;show('p2')};
+  guest={role:$('#role').value,name};try{localStorage.setItem('khach',JSON.stringify(guest))}catch{}personalise();$('#menu').style.display='block';review=false;show('p1')};
 $('#prev').onclick=()=>{review=true;show(ORDER[ORDER.indexOf(cur)-1],true)};
 $('#next').onclick=()=>{const n=ORDER[ORDER.indexOf(cur)+1];show(n,review&&seen.has(n))};
 // chạm vào trang để hiện đầy đủ ngay
@@ -354,11 +362,10 @@ let started=false;
 /* nhớ quý danh trên máy này */
 function nhoKhach(){try{const g=JSON.parse(localStorage.getItem('khach'));if(!g?.name||!g.role)return;guest=g;$('#role').value=g.role;$('#name').value=g.name;personalise();$('#menu').style.display='block'}catch{}}
 const start=()=>{if(started)return;started=true;nhoKhach();fit();
-  /* trình duyệt cho tự phát thì vào luôn, bị chặn thì chờ khách chạm 1 lần */
-  let daVao=false;
-  const vao=()=>{if(daVao)return;daVao=true;show('p1');$('#pre').classList.add('hide');document.querySelectorAll('img').forEach(i=>i.decode().catch(()=>{}))};
-  const cho=()=>{if(daVao)return;const p=$('#pre');p.classList.add('cho');p.querySelector('span').textContent='♫ Chạm để mở thiệp';p.tabIndex=0;p.onclick=()=>{play();vao()};p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.click()}}};
-  au.play().then(vao,cho);setTimeout(cho,800)};
+  /* màn mở đầu: chạm để bật nhạc, hỏi quý danh, rồi mới tới trang bìa */
+  const p=$('#pre');p.classList.add('cho');p.querySelector('span').textContent='♫ Chạm để mở thiệp';p.tabIndex=0;
+  p.onclick=()=>{play();show(guest.name?'p1':'ask');p.classList.add('hide');document.querySelectorAll('img').forEach(i=>i.decode().catch(()=>{}))};
+  p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.click()}}};
 Promise.all([fonts,bg]).then(start);
 setTimeout(start,2500);
 fonts.then(()=>{if(started)fit()});
