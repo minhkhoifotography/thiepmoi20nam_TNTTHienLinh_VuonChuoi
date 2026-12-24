@@ -202,8 +202,7 @@ function build(){
   lines('p1',pick(0,620,660),4,0,1.4);
   img('p1','logo',4.6,'zoom');
   lines('p1',pick(0,1000,1140),5.2,.1,1.2);
-  const o=el(stage('p1'),'button','btn open',null,'Mở thiệp ✉');o.id='openBtn';anim(o,5.6,1.2,'zoom');
-  ends.p1=7;
+  ends.p1=6;
   // 2. Ngày xửa ngày xưa
   img('p2','emblem2',.5,'zoom'); lines('p2',pick(1,150,230),1.2,.5,1.4);
   lines('p2',pick(1,350,420),2.8,0,3,'type',{c:'#ffe895',sh:'2px 2px 0 #805800'});
@@ -274,7 +273,7 @@ function show(id,instant){
   $('#next').textContent=id==='p5'?'Gửi lại chút thương ›':'Tiếp ›';
   document.querySelectorAll('#side button[data-id]').forEach(b=>b.classList.toggle('cur',b.dataset.id===id));
   // tự lật trang khi đang kể chuyện lần đầu
-  if(!instant&&!review&&['p2','p3','p4'].includes(id)) {const sec=ends[id]/TOC+(id==='p4'?12:4);bar(sec);timer=setTimeout(()=>show(ORDER[i+1]),sec*1000)}
+  if(!instant&&!review&&['p1','p2','p3','p4'].includes(id)) {const sec=ends[id]/TOC+(id==='p4'?12:id==='p1'?3:4);bar(sec);timer=setTimeout(()=>show(ORDER[i+1]),sec*1000)}
 }
 
 /* nhạc: phát ngay; nếu trình duyệt chặn thì phát ở lần chạm đầu tiên */
@@ -296,7 +295,8 @@ el($('#side'),'button','',null,'✎ Đổi quý danh').onclick=()=>{show('ask')}
 el($('#side'),'button','',null,'↻ Xem lại câu chuyện từ đầu').onclick=()=>{review=false;show('p1')};
 $('#menu').onclick=()=>{clearTimeout(timer);bar(0);shade(true)};
 $('#shade').onclick=()=>shade(false);
-$('#openBtn').onclick=()=>guest.name?show('p2'):show('ask');
+// trang bìa: tự chuyển, hoặc chạm để qua ngay
+$('#p1').onclick=()=>show('p2',review&&seen.has('p2'));
 $('#who').onsubmit=e=>{e.preventDefault();const name=$('#name').value.trim();if(!name){$('#name').value='';$('#name').reportValidity();return}
   guest={role:$('#role').value,name};try{localStorage.removeItem('khach')}catch{}personalise();$('#menu').style.display='block';review=false;show('p1')};
 $('#prev').onclick=()=>{review=true;show(ORDER[ORDER.indexOf(cur)-1],true)};
