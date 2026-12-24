@@ -100,6 +100,7 @@ textarea{resize:vertical;min-height:76px}
 #rsvp .so{display:block;margin:12px 0 6px;padding:0;border:0;background:none;font-size:14px}
 #rsvpHan{font-weight:700;color:#c20f1a;margin-top:6px;font-size:14px}
 #rsvp [hidden]{display:none!important}
+.lichTen{font-size:13px;font-weight:700;margin-top:12px}.lichTen+.tienich{margin-top:6px}
 .tienich{display:flex;gap:8px;margin-top:12px}
 .tienich a{flex:1;border:1px solid #c20f1a;border-radius:99px;padding:9px 6px;color:#c20f1a;font-size:14px;font-weight:700;text-decoration:none}
 #rsvp .btn{margin-top:10px}
@@ -166,9 +167,15 @@ textarea{resize:vertical;min-height:76px}
       <a id="chiDuong" target="_blank" rel="noopener">📍 Nhà thờ</a>
       <a id="mapRegina" target="_blank" rel="noopener">📍 Regina</a>
     </div>
+    <p class="lichTen">Lịch Thánh Lễ · 07g45</p>
     <div class="tienich">
-      <a id="themLich" target="_blank" rel="noopener">Google Lịch</a>
-      <a href="lich.ics">Apple / Samsung</a>
+      <a href="lich-thanh-le.ics">Apple / Samsung</a>
+      <a id="themLich" target="_blank" rel="noopener">Google</a>
+    </div>
+    <p class="lichTen">Lịch Giao lưu · 18g45</p>
+    <div class="tienich">
+      <a href="lich-giao-luu.ics">Apple / Samsung</a>
+      <a id="themLich2" target="_blank" rel="noopener">Google</a>
     </div>
     <button type="button" id="rsvpClose">Đóng</button>
   </form>
@@ -351,13 +358,12 @@ const BUOI_1='Thánh Lễ Tạ Ơn', BUOI_2='Giao lưu và hoan ca';
 const HAN='30/12/2026';
 const DIA_DIEM='Nhà thờ Vườn Chuối, 199/40/6 Cách Mạng Tháng Tám, phường Bàn Cờ, TP. Hồ Chí Minh';
 const REGINA='Cộng đoàn Regina, 362 Nguyễn Đình Chiểu, Phường Bàn Cờ, TP. Hồ Chí Minh';
-const GIO_BAT_DAU='07:45', GIO_KET_THUC='09:15';
 $('#rsvpHan').textContent=HAN?`Xin Quý vị phản hồi trước ngày ${HAN}.`:'';
 $('#chiDuong').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(DIA_DIEM);
 $('#mapRegina').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(REGINA);
-const ngayGio=g=>'20270103T'+g.replace(':','').padStart(4,'0')+'00';
-$('#themLich').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Thánh Lễ tạ ơn – 20 năm Xứ đoàn TNTT Hiển Linh',
-  dates:GIO_BAT_DAU&&GIO_KET_THUC?ngayGio(GIO_BAT_DAU)+'/'+ngayGio(GIO_KET_THUC):'20270103/20270104',ctz:'Asia/Ho_Chi_Minh',location:DIA_DIEM,details:'Giao lưu và hoan ca lúc 18g45 cùng ngày tại Cộng đoàn Regina, 362 Nguyễn Đình Chiểu.'});
+const lichGoogle=(ten,a,b,noi)=>'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:ten+' – 20 năm TNTT Hiển Linh',dates:`20270103T${a}00/20270103T${b}00`,ctz:'Asia/Ho_Chi_Minh',location:noi});
+$('#themLich').href=lichGoogle('Thánh Lễ tạ ơn','0745','0915',DIA_DIEM);
+$('#themLich2').href=lichGoogle('Giao lưu và hoan ca','1845','2045',REGINA);
 /* không tham dự thì khỏi hỏi số người */
 $('#rsvpList').onchange=e=>{const vang=e.target.value.includes('không'),o=$('#soNguoi');o.disabled=vang;o.hidden=vang;$('.so').hidden=vang};
 const openRsvp=()=>{clearTimeout(timer);bar(0);$('#rsvpMsg').textContent='';$('#rsvp').showModal()};
