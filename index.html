@@ -4,6 +4,7 @@
 <title>Thiệp mời – 20 năm Xứ đoàn TNTT Hiển Linh</title>
 <meta property="og:title" content="Thiệp mời – 20 năm Xứ đoàn TNTT Hiển Linh">
 <meta property="og:description" content="Kính mời tham dự Thánh Lễ tạ ơn, 03/01/2027">
+<link rel="icon" type="image/webp" href="assets/logo.webp">
 <link rel="stylesheet" href="assets/fonts.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -85,7 +86,12 @@ textarea{resize:vertical;min-height:76px}
 #rsvp::backdrop{background:#000a}
 #rsvp h2{font-family:Lobster,cursive;font-weight:400;color:#c20f1a;font-size:26px;margin-bottom:8px}
 #rsvp label{display:flex;gap:10px;align-items:center;font-size:16px;border:1px solid #cbbba6;border-radius:10px;background:#fff;padding:12px;margin:10px 0}
-#rsvp input{width:auto;accent-color:#c20f1a}
+#rsvp input[type=radio]{width:auto;accent-color:#c20f1a}
+#rsvp .so{display:block;margin:12px 0 6px;padding:0;border:0;background:none;font-size:14px}
+#rsvpHan{font-weight:700;color:#c20f1a;margin-top:6px;font-size:14px}
+#rsvp [hidden]{display:none!important}
+.tienich{display:flex;gap:8px;margin-top:12px}
+.tienich a{flex:1;border:1px solid #c20f1a;border-radius:99px;padding:9px 6px;color:#c20f1a;font-size:14px;font-weight:700;text-decoration:none}
 #rsvp .btn{margin-top:10px}
 #rsvpMsg{min-height:20px;margin-top:10px;font-size:14px;color:#a00}
 #rsvpClose{margin-top:6px;background:none;border:0;color:#47352b;text-decoration:underline;font-size:14px;padding:8px}
@@ -99,7 +105,7 @@ textarea{resize:vertical;min-height:76px}
   <form class="card" id="who">
     <h2>Xứ đoàn chúng con có thể xin quý danh được không ạ?</h2>
     <label for="role">Vai trò</label>
-    <select id="role" required><option value="">— Xin chọn —</option><option>Trưởng</option><option>Cha</option><option>Soeur</option><option>Phụ Huynh</option><option>Ân Nhân</option><option>BĐH Hiệp Đoàn</option><option>BĐH Xứ Đoàn</option></select>
+    <select id="role" required><option value="">— Xin chọn —</option><option>Trưởng</option><option>Cha</option><option>Soeur</option><option>Phụ Huynh</option><option>Ân Nhân</option><option>BĐH Hiệp Đoàn</option><option>BĐH Xứ Đoàn</option><option>Xứ Đoàn</option></select>
     <label for="name">Quý danh</label>
     <input id="name" required maxlength="60" autocomplete="name" placeholder="Nhập tên của Quý vị">
     <button class="btn">Kính mời vào thiệp</button>
@@ -136,9 +142,16 @@ textarea{resize:vertical;min-height:76px}
   <form class="card" id="rsvpForm">
     <h2>Xác nhận tham dự</h2>
     <p>Quý vị sẽ cùng chung vui với Xứ đoàn chứ ạ?</p>
+    <p id="rsvpHan"></p>
     <div id="rsvpList"></div>
+    <label class="so" for="soNguoi">Số người tham dự (kể cả Quý vị)</label>
+    <input id="soNguoi" name="Số người" type="number" inputmode="numeric" min="1" max="20" value="1" required>
     <button class="btn" id="rsvpSend">Gửi xác nhận</button>
     <p id="rsvpMsg" role="status"></p>
+    <div class="tienich">
+      <a id="chiDuong" target="_blank" rel="noopener">Chỉ đường</a>
+      <a id="themLich" target="_blank" rel="noopener">Thêm vào lịch</a>
+    </div>
     <button type="button" id="rsvpClose">Đóng</button>
   </form>
 </dialog>
@@ -275,7 +288,7 @@ $('#menu').onclick=()=>{clearTimeout(timer);bar(0);shade(true)};
 $('#shade').onclick=()=>shade(false);
 $('#openBtn').onclick=()=>guest.name?show('p2'):show('ask');
 $('#who').onsubmit=e=>{e.preventDefault();const name=$('#name').value.trim();if(!name){$('#name').value='';$('#name').reportValidity();return}
-  guest={role:$('#role').value,name};personalise();$('#menu').style.display='block';review=false;show('p2')};
+  guest={role:$('#role').value,name};try{localStorage.setItem('khach',JSON.stringify(guest))}catch{}personalise();$('#menu').style.display='block';review=false;show('p2')};
 $('#prev').onclick=()=>{review=true;show(ORDER[ORDER.indexOf(cur)-1],true)};
 $('#next').onclick=()=>{const n=ORDER[ORDER.indexOf(cur)+1];show(n,review&&seen.has(n))};
 // chạm vào trang để hiện đầy đủ ngay
@@ -300,11 +313,23 @@ $('#form').onsubmit=async e=>{e.preventDefault();const msg=$('#msg'),btn=$('#sen
 const BUOI_1='Thánh Lễ Tạ Ơn', BUOI_2='Tiệc Mừng';
 [`Chỉ ${BUOI_1}`,`Chỉ ${BUOI_2}`,'Tham dự cả hai','Rất tiếc, không tham dự được'].forEach(c=>{
   const l=el($('#rsvpList'),'label',''), i=el(l,'input','');i.type='radio';i.name='Tham dự';i.value=c;i.required=true;l.append(c)});
+/* hạn xác nhận, địa điểm, giờ: sửa ở đây */
+const HAN='30/12/2026';
+const DIA_DIEM='Nhà thờ Giáo xứ Vườn Chuối';
+const GIO_BAT_DAU='', GIO_KET_THUC=''; /* ví dụ '17:30' và '20:00'; để trống = cả ngày */
+$('#rsvpHan').textContent=HAN?`Xin Quý vị phản hồi trước ngày ${HAN}.`:'';
+$('#chiDuong').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(DIA_DIEM);
+const ngayGio=g=>'20270103T'+g.replace(':','').padStart(4,'0')+'00';
+$('#themLich').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Thánh Lễ tạ ơn – 20 năm Xứ đoàn TNTT Hiển Linh',
+  dates:GIO_BAT_DAU&&GIO_KET_THUC?ngayGio(GIO_BAT_DAU)+'/'+ngayGio(GIO_KET_THUC):'20270103/20270104',ctz:'Asia/Ho_Chi_Minh',location:DIA_DIEM});
+/* không tham dự thì khỏi hỏi số người */
+$('#rsvpList').onchange=e=>{const vang=e.target.value.includes('không'),o=$('#soNguoi');o.disabled=vang;o.hidden=vang;$('.so').hidden=vang};
 const openRsvp=()=>{clearTimeout(timer);bar(0);$('#rsvpMsg').textContent='';$('#rsvp').showModal()};
 $('#rsvpBtn').onclick=openRsvp;
 $('#rsvpClose').onclick=()=>$('#rsvp').close();
 $('#rsvpForm').onsubmit=async e=>{e.preventDefault();const msg=$('#rsvpMsg'),btn=$('#rsvpSend'),fd=new FormData(e.target);
   if(!SHEET_URL){msg.textContent='Chưa kết nối được (chưa điền SHEET_URL).';return}
+  if($('#soNguoi').disabled)fd.set('Số người','0');
   fd.append('Vai trò',guest.role);fd.append('Quý danh',guest.name);fd.append('_subject',`RSVP: ${guest.role} ${guest.name} – ${fd.get('Tham dự')}`);
   btn.disabled=true;msg.textContent='Đang gửi…';
   try{await gui(fd);
@@ -324,7 +349,9 @@ addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0]
 const fonts=document.fonts.load('20px Lobster','Thiệp ả').then(()=>Promise.all(['300','400','700','800','italic 400','italic 700'].map(w=>document.fonts.load(w+' 20px OS','aệ')))).catch(()=>{});
 const bg=$('#p1 .bg').decode().catch(()=>{});
 let started=false;
-const start=()=>{if(started)return;started=true;fit();show('p1');$('#pre').classList.add('hide');document.querySelectorAll('img').forEach(i=>i.decode().catch(()=>{}))};
+/* nhớ quý danh trên máy này */
+function nhoKhach(){try{const g=JSON.parse(localStorage.getItem('khach'));if(!g?.name||!g.role)return;guest=g;$('#role').value=g.role;$('#name').value=g.name;personalise();$('#menu').style.display='block'}catch{}}
+const start=()=>{if(started)return;started=true;nhoKhach();fit();show('p1');$('#pre').classList.add('hide');document.querySelectorAll('img').forEach(i=>i.decode().catch(()=>{}))};
 Promise.all([fonts,bg]).then(start);
 setTimeout(start,2500);
 fonts.then(()=>{if(started)fit()});
