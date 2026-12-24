@@ -305,7 +305,7 @@ $('#next').onclick=()=>{const n=ORDER[ORDER.indexOf(cur)+1];show(n,review&&seen.
 ['p2','p3','p4','p5'].forEach(id=>$('#'+id).onclick=()=>{const p=$('#'+id);if(p.classList.contains('play')){clearTimeout(timer);p.classList.replace('play','full');bar(0);clearTimeout(ready);nudge()}});
 
 /* dán link Web App của Google Apps Script vào giữa 2 dấu nháy */
-const SHEET_URL='https://script.google.com/macros/s/AKfycbzFbDmRitk7rgDYAuocZE2CK5fZr5YQe4lgxsw1NNs6txaukWq2_rhB0tKX2WqYWRM6/exec';
+const SHEET_URL='https://script.google.com/macros/s/AKfycbxn9zGSMuom8DJk6IW-YWM6FlEdwvOFMz8QSqh7vQYznJncz_G3D6B8ltqL1VimxmaP/exec';
 async function gui(fd){
   const r=await fetch(SHEET_URL,{method:'POST',body:new URLSearchParams(fd)});
   if(!r.ok||!(await r.json()).ok)throw 0;
