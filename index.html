@@ -68,6 +68,8 @@ textarea{resize:vertical;min-height:76px}
 #shade.show{opacity:1;pointer-events:auto}
 #pre{position:fixed;inset:0;z-index:40;background:#041a3d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#ffe797;font-size:14px;transition:opacity .6s,visibility .6s}
 #pre.hide{opacity:0;visibility:hidden}
+#pre.cho{cursor:pointer}#pre.cho i{display:none}
+#pre.cho span{border:2px solid #ffe797;background:#c20f1a;color:#fff;font-size:20px;font-weight:700;border-radius:99px;padding:14px 32px;animation:beat 1.8s ease-in-out infinite}
 #pre i{width:56px;height:56px;border-radius:50%;border:2px solid #ffe79733;border-top-color:#ffe797;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #bar{position:fixed;left:0;right:0;top:0;height:2px;background:#ffe797;transform-origin:left;transform:scaleX(0);z-index:21;display:none}
@@ -351,7 +353,12 @@ const bg=$('#p1 .bg').decode().catch(()=>{});
 let started=false;
 /* nhớ quý danh trên máy này */
 function nhoKhach(){try{const g=JSON.parse(localStorage.getItem('khach'));if(!g?.name||!g.role)return;guest=g;$('#role').value=g.role;$('#name').value=g.name;personalise();$('#menu').style.display='block'}catch{}}
-const start=()=>{if(started)return;started=true;nhoKhach();fit();show('p1');$('#pre').classList.add('hide');document.querySelectorAll('img').forEach(i=>i.decode().catch(()=>{}))};
+const start=()=>{if(started)return;started=true;nhoKhach();fit();
+  /* trình duyệt cho tự phát thì vào luôn, bị chặn thì chờ khách chạm 1 lần */
+  let daVao=false;
+  const vao=()=>{if(daVao)return;daVao=true;show('p1');$('#pre').classList.add('hide');document.querySelectorAll('img').forEach(i=>i.decode().catch(()=>{}))};
+  const cho=()=>{if(daVao)return;const p=$('#pre');p.classList.add('cho');p.querySelector('span').textContent='♫ Chạm để mở thiệp';p.tabIndex=0;p.onclick=()=>{play();vao()};p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.click()}}};
+  au.play().then(vao,cho);setTimeout(cho,800)};
 Promise.all([fonts,bg]).then(start);
 setTimeout(start,2500);
 fonts.then(()=>{if(started)fit()});
