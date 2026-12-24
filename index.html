@@ -159,8 +159,12 @@ textarea{resize:vertical;min-height:76px}
     <button class="btn" id="rsvpSend">Gửi xác nhận</button>
     <p id="rsvpMsg" role="status"></p>
     <div class="tienich">
-      <a id="chiDuong" target="_blank" rel="noopener">Chỉ đường</a>
-      <a id="themLich" target="_blank" rel="noopener">Thêm vào lịch</a>
+      <a id="chiDuong" target="_blank" rel="noopener">📍 Nhà thờ</a>
+      <a id="mapBetania" target="_blank" rel="noopener">📍 Betania</a>
+    </div>
+    <div class="tienich">
+      <a id="themLich" target="_blank" rel="noopener">Google Lịch</a>
+      <a href="lich.ics">Apple / Samsung</a>
     </div>
     <button type="button" id="rsvpClose">Đóng</button>
   </form>
@@ -326,9 +330,11 @@ const BUOI_1='Thánh Lễ Tạ Ơn', BUOI_2='Tiệc Mừng';
 /* hạn xác nhận, địa điểm, giờ: sửa ở đây */
 const HAN='30/12/2026';
 const DIA_DIEM='Nhà thờ Giáo xứ Vườn Chuối';
+const BETANIA='Betania, 518/1 Lê Văn Sỹ, Quận 3, TP.HCM';
 const GIO_BAT_DAU='', GIO_KET_THUC=''; /* ví dụ '17:30' và '20:00'; để trống = cả ngày */
 $('#rsvpHan').textContent=HAN?`Xin Quý vị phản hồi trước ngày ${HAN}.`:'';
 $('#chiDuong').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(DIA_DIEM);
+$('#mapBetania').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(BETANIA);
 const ngayGio=g=>'20270103T'+g.replace(':','').padStart(4,'0')+'00';
 $('#themLich').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Thánh Lễ tạ ơn – 20 năm Xứ đoàn TNTT Hiển Linh',
   dates:GIO_BAT_DAU&&GIO_KET_THUC?ngayGio(GIO_BAT_DAU)+'/'+ngayGio(GIO_KET_THUC):'20270103/20270104',ctz:'Asia/Ho_Chi_Minh',location:DIA_DIEM});
