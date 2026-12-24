@@ -115,7 +115,7 @@ textarea{resize:vertical;min-height:76px}
   <form class="card" id="who">
     <h2>Xứ đoàn chúng con có thể xin quý danh được không ạ?</h2>
     <label for="role">Vai trò</label>
-    <select id="role" required><option value="">— Xin chọn —</option><option>Trưởng</option><option>Cha</option><option>Soeur</option><option>Phụ Huynh</option><option>Ân Nhân</option><option>BĐH Hiệp Đoàn</option><option>BĐH Xứ Đoàn</option><option>Xứ Đoàn</option></select>
+    <select id="role" required><option value="">— Xin chọn —</option><option>Đoàn sinh</option><option>Huynh Trưởng</option><option>Cha</option><option>Soeur</option><option>Phụ Huynh</option><option>Ân Nhân</option><option>BĐH Hiệp Đoàn</option><option>BĐH Xứ Đoàn</option><option>Xứ Đoàn</option></select>
     <label for="name">Quý danh</label>
     <input id="name" required maxlength="60" autocomplete="name" placeholder="Nhập tên của Quý vị">
     <button class="btn">Kính mời vào thiệp</button>
@@ -160,7 +160,7 @@ textarea{resize:vertical;min-height:76px}
     <p id="rsvpMsg" role="status"></p>
     <div class="tienich">
       <a id="chiDuong" target="_blank" rel="noopener">📍 Nhà thờ</a>
-      <a id="mapBetania" target="_blank" rel="noopener">📍 Betania</a>
+      <a id="mapRegina" target="_blank" rel="noopener">📍 Regina</a>
     </div>
     <div class="tienich">
       <a id="themLich" target="_blank" rel="noopener">Google Lịch</a>
@@ -253,8 +253,22 @@ const shade=on=>{$('#side').classList.toggle('show',on);$('#shade').classList.to
 function size(){const r=document.documentElement;r.style.setProperty('--k',Math.min(innerWidth/810,(innerHeight-60)/1440));r.style.setProperty('--k5',Math.min(innerWidth/810,(innerHeight-110)/1440));r.style.setProperty('--h',$('.head').clientWidth/810)}
 
 function shrink(e,max,base){e.style.fontSize=base+'px';while(e.scrollWidth>max&&base>14)e.style.fontSize=(--base)+'px'}
+/* Đoàn sinh: "trân trọng kính mời" đổi thành "thân mời" */
+function loiMoi(than){
+  document.querySelectorAll('.line[data-w]').forEach(e=>{
+    if(e.dataset.goc){e.innerHTML=e.dataset.goc;e.dataset.w=e.dataset.wGoc;delete e.dataset.goc}
+    const m=than&&/trân\s+trọng\s+kính\s+mời/i.exec(e.textContent);if(!m)return;
+    e.dataset.goc=e.innerHTML;e.dataset.wGoc=e.dataset.w;
+    e.style.wordSpacing='';const truoc=e.offsetWidth,dau=m.index,cuoi=dau+m[0].length;
+    const moi=m[0][0]==='T'?'Thân mời':'thân mời';let pos=0,da=false;
+    e.querySelectorAll('span').forEach(sp=>{const t=sp.textContent,a=pos,b=a+t.length;pos=b;if(b<=dau||a>=cuoi)return;
+      sp.textContent=t.slice(0,Math.max(0,dau-a))+(da?'':moi)+t.slice(Math.max(0,cuoi-a));da=true});
+    if(truoc)e.dataset.w=e.dataset.wGoc*e.offsetWidth/truoc; /* giữ nguyên tỉ lệ chữ */
+  });
+  fit();
+}
 function personalise(){
-  const {role,name}=guest; $('#vRole').textContent=role; $('#vName').textContent=name.toLocaleUpperCase('vi'); shrink($('#vName'),690,32);
+  const {role,name}=guest; loiMoi(role==='Đoàn sinh'); $('#vRole').textContent=role; $('#vName').textContent=name.toLocaleUpperCase('vi'); shrink($('#vName'),690,32);
   const c=document.createElement('canvas').getContext('2d');c.font='20px OS';
   const out=[''];`Sự hiện diện và lời cầu nguyện của ${role.replace(/ /g,'\u00a0')} là niềm vinh dự và là nguồn động viên quý báu nhất cho Đoàn Thiếu Nhi chúng con trên hành trình đức tin.`.split(' ').forEach(w=>{const i=out.length-1,n=(out[i]+' '+w).trim();if(c.measureText(n).width>600&&out.length<3)out.push(w);else out[i]=n});
   [0,1,2].forEach(i=>$('#th'+i).textContent=out[i]||'');
@@ -324,17 +338,17 @@ $('#form').onsubmit=async e=>{e.preventDefault();const msg=$('#msg'),btn=$('#sen
   }catch{msg.textContent='Chưa gửi được, xin Quý vị thử lại sau ít phút ạ.'}
   btn.disabled=false};
 /* xác nhận tham dự: sửa tên 2 buổi ở đây */
-const BUOI_1='Thánh Lễ Tạ Ơn', BUOI_2='Tiệc Mừng';
+const BUOI_1='Thánh Lễ Tạ Ơn', BUOI_2='Giao lưu và hoan ca';
 [`Chỉ ${BUOI_1}`,`Chỉ ${BUOI_2}`,'Tham dự cả hai','Rất tiếc, không tham dự được'].forEach(c=>{
   const l=el($('#rsvpList'),'label',''), i=el(l,'input','');i.type='radio';i.name='Tham dự';i.value=c;i.required=true;l.append(c)});
 /* hạn xác nhận, địa điểm, giờ: sửa ở đây */
 const HAN='30/12/2026';
 const DIA_DIEM='Nhà thờ Giáo xứ Vườn Chuối';
-const BETANIA='Betania, 518/1 Lê Văn Sỹ, Quận 3, TP.HCM';
+const REGINA='Cộng đoàn Regina, 362 Nguyễn Đình Chiểu, Phường Bàn Cờ, TP. Hồ Chí Minh';
 const GIO_BAT_DAU='', GIO_KET_THUC=''; /* ví dụ '17:30' và '20:00'; để trống = cả ngày */
 $('#rsvpHan').textContent=HAN?`Xin Quý vị phản hồi trước ngày ${HAN}.`:'';
 $('#chiDuong').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(DIA_DIEM);
-$('#mapBetania').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(BETANIA);
+$('#mapRegina').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(REGINA);
 const ngayGio=g=>'20270103T'+g.replace(':','').padStart(4,'0')+'00';
 $('#themLich').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Thánh Lễ tạ ơn – 20 năm Xứ đoàn TNTT Hiển Linh',
   dates:GIO_BAT_DAU&&GIO_KET_THUC?ngayGio(GIO_BAT_DAU)+'/'+ngayGio(GIO_KET_THUC):'20270103/20270104',ctz:'Asia/Ho_Chi_Minh',location:DIA_DIEM});
