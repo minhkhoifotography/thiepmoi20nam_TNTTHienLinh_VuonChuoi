@@ -298,7 +298,7 @@ $('#menu').onclick=()=>{clearTimeout(timer);bar(0);shade(true)};
 $('#shade').onclick=()=>shade(false);
 $('#openBtn').onclick=()=>guest.name?show('p2'):show('ask');
 $('#who').onsubmit=e=>{e.preventDefault();const name=$('#name').value.trim();if(!name){$('#name').value='';$('#name').reportValidity();return}
-  guest={role:$('#role').value,name};try{localStorage.setItem('khach',JSON.stringify(guest))}catch{}personalise();$('#menu').style.display='block';review=false;show('p1')};
+  guest={role:$('#role').value,name};try{localStorage.removeItem('khach')}catch{}personalise();$('#menu').style.display='block';review=false;show('p1')};
 $('#prev').onclick=()=>{review=true;show(ORDER[ORDER.indexOf(cur)-1],true)};
 $('#next').onclick=()=>{const n=ORDER[ORDER.indexOf(cur)+1];show(n,review&&seen.has(n))};
 // chạm vào trang để hiện đầy đủ ngay
@@ -359,12 +359,10 @@ addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0]
 const fonts=document.fonts.load('20px Lobster','Thiệp ả').then(()=>Promise.all(['300','400','700','800','italic 400','italic 700'].map(w=>document.fonts.load(w+' 20px OS','aệ')))).catch(()=>{});
 const bg=$('#p1 .bg').decode().catch(()=>{});
 let started=false;
-/* nhớ quý danh trên máy này */
-function nhoKhach(){try{const g=JSON.parse(localStorage.getItem('khach'));if(!g?.name||!g.role)return;guest=g;$('#role').value=g.role;$('#name').value=g.name;personalise();$('#menu').style.display='block'}catch{}}
-const start=()=>{if(started)return;started=true;nhoKhach();fit();
+const start=()=>{if(started)return;started=true;fit();
   /* màn mở đầu: chạm để bật nhạc, hỏi quý danh, rồi mới tới trang bìa */
   const p=$('#pre');p.classList.add('cho');p.querySelector('span').textContent='♫ Chạm để mở thiệp';p.tabIndex=0;
-  p.onclick=()=>{play();show(guest.name?'p1':'ask');p.classList.add('hide');document.querySelectorAll('img').forEach(i=>i.decode().catch(()=>{}))};
+  p.onclick=()=>{play();show('ask');p.classList.add('hide');document.querySelectorAll('img').forEach(i=>i.decode().catch(()=>{}))};
   p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.click()}}};
 Promise.all([fonts,bg]).then(start);
 setTimeout(start,2500);
