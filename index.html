@@ -43,11 +43,11 @@ textarea{resize:vertical;min-height:76px}
 .role,.name{position:absolute;left:60px;width:690px;text-align:center;font-weight:800;color:#ffe797;white-space:nowrap}
 /* lưu bút */
 #p6{bottom:60px;overflow-y:auto;background:#eee0d0}
-.wrap{width:min(100vw,520px);margin:0 auto;padding-bottom:90px}
+.wrap{width:min(100%,520px);margin:0 auto;padding-bottom:90px}
 .head{position:relative;width:100%;aspect-ratio:810/740;overflow:hidden}
 .head .stage{left:0;top:0;transform:scale(var(--h));transform-origin:0 0;height:740px;box-shadow:none}
 .head .bg{height:1440px}
-#form,.sent{margin:14px 16px 0}
+#form,.sent{width:calc(100% - 32px);max-width:420px;margin:14px auto 0}
 #form{position:relative}
 .quill{position:absolute;right:-6px;top:-50px;width:74px;pointer-events:none}
 .sent{display:none;text-align:center}
@@ -126,6 +126,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="cauhinh.js"></script>
 <script src="assets/data.js"></script>
 <script>
+if(!LAYERS.seal)LAYERS.seal=[345,1205,120,120]; /* con dấu: [trái, trên, rộng, cao] */
 const $=s=>document.querySelector(s), ORDER=['p1','p2','p3','p4','p5','p6'];
 const TABS=['Trang chủ','Ngày xửa ngày xưa','Chặng đường 20 năm','Lời tri ân','Thiệp mời','Gửi lại chút thương'];
 const TOC=2; /* tốc độ hiệu ứng: 2 = nhanh gấp đôi */
@@ -223,7 +224,7 @@ function show(id,instant){
   if(id==='p2'&&!instant&&!hinted){hinted=true;$('#hint').classList.add('show');hintT=setTimeout(()=>$('#hint').classList.remove('show'),4000)}
   const i=ORDER.indexOf(id);
   $('#nav').style.display=(guest.name&&i>0)?'flex':'none';
-  $('#next').style.visibility=i<5?'visible':'hidden';
+  $('#next').style.display=i<5?'':'none';
   $('#next').textContent=id==='p5'?'Gửi lại chút thương ›':'Tiếp ›';
   document.querySelectorAll('#side button[data-id]').forEach(b=>b.classList.toggle('cur',b.dataset.id===id));
   // tự lật trang khi đang kể chuyện lần đầu
