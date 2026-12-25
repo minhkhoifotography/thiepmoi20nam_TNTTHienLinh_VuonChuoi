@@ -58,7 +58,7 @@ textarea{resize:vertical;min-height:76px}
 /* thiệp mời */
 .role,.name{position:absolute;left:60px;width:690px;text-align:center;font-weight:800;color:#ffe797;white-space:nowrap}
 /* lưu bút */
-#p6{bottom:60px;overflow-y:auto;background-color:#eee0d0;background-image:url(assets/nen-luu-but.webp),url(assets/giay-nen.webp);background-position:center top,center top;background-size:min(200%,1040px) auto,min(100%,520px) auto;background-repeat:repeat-x,repeat;background-attachment:local}
+#p6{bottom:60px;overflow-y:auto;background-color:#eee0d0;background-image:url(assets/nen-luu-but-2.webp),url(assets/giay-nen.webp);background-position:center top,center top;background-size:min(200%,1040px) auto,min(100%,520px) auto;background-repeat:repeat-x,repeat;background-attachment:local}
 .wrap{width:min(100%,520px);margin:0 auto;padding-bottom:90px}
 .head{position:relative;width:100%;aspect-ratio:810/740;overflow:hidden}
 .head .stage{left:0;top:0;transform:scale(var(--h));transform-origin:0 0;height:740px;box-shadow:none}
@@ -132,6 +132,8 @@ body:has(#p5.on) #nav button{opacity:.6;animation:none}
 #rsvpForm.xong #rsvpMsg{font-size:17px;font-weight:700;margin:6px 0 4px}
 #rsvpForm.vang>.lichTen,#rsvpForm.vang>.lichTen+.tienich{display:none}
 @media (prefers-reduced-motion:reduce){#pre img,#rsvpForm.xong .cam{animation:none}}
+/* trang lưu bút: dấu chấm đầu dòng */
+#p6 .line.cham::before{content:'';position:absolute;left:-17px;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:#ffe7b8}
 </style></head><body>
 <div id="pre" role="status"><img src="assets/logo-20nam.webp" alt="Logo 20 năm Đoàn TNTT Hiển Linh" width="360" height="360"><i></i><span>Đang mở thiệp...</span></div>
 <div id="bar"></div><div id="hint">Chạm màn hình để hiện nhanh • Vuốt để chuyển trang</div>
@@ -348,6 +350,9 @@ document.querySelectorAll('#p5 .line, #p5 img[src$="emblem5.webp"]').forEach(e=>
 document.querySelectorAll('#p5 .line[data-w]').forEach(e=>{const y=parseFloat(e.style.top);
   if(/(Vào lúc|Tại)\s*:/.test(e.textContent)){e.querySelectorAll('span').forEach(sp=>sp.style.fontSize=parseFloat(sp.style.fontSize)*1.1+'px');e.dataset.w*=1.1}
   else if(y>280&&y<420){delete e.dataset.w}});
+/* trang lưu bút: đưa tiêu đề và đoạn văn lên gọn trong mảng đỏ */
+document.querySelectorAll('#p6 .line').forEach(e=>{const y=parseFloat(e.style.top);if(y<330)return;
+  e.style.top=y-22+'px';if(/^\s*Một /.test(e.textContent)){e.classList.add('cham');e.textContent.trim()&&(e.style.overflow='visible')}});
 size(); addEventListener('resize',size);
 TABS.forEach((t,i)=>{const b=el($('#side'),'button','',null,t);b.dataset.id=ORDER[i];b.onclick=()=>{review=true;show(ORDER[i],true)}});
 el($('#side'),'button','',null,'✓ Xác nhận tham dự').onclick=()=>{shade(false);openRsvp()};
