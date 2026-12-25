@@ -353,6 +353,10 @@ document.querySelectorAll('#p5 .line[data-w]').forEach(e=>{const y=parseFloat(e.
 /* trang lưu bút: đưa tiêu đề và đoạn văn lên gọn trong mảng đỏ */
 document.querySelectorAll('#p6 .line').forEach(e=>{const y=parseFloat(e.style.top);if(y<330){e.style.top=y-20+'px';return} /* 2 dòng tên đoàn: số càng lớn càng kéo lên cao */
   e.style.top=y-22+'px';if(/^\s*Một /.test(e.textContent)){e.classList.add('cham');e.textContent.trim()&&(e.style.overflow='visible')}});
+/* trang Ngày xửa ngày xưa: đoạn văn đang lệch phải, đưa về giữa */
+const doan=[...document.querySelectorAll('#p2 .line[data-w]')].filter(e=>parseFloat(e.style.top)>500);
+if(doan.length){const trai=Math.min(...doan.map(e=>parseFloat(e.style.left))),phai=Math.max(...doan.map(e=>parseFloat(e.style.left)+ +e.dataset.w));
+  doan.forEach(e=>e.style.left=parseFloat(e.style.left)+405-(trai+phai)/2+'px')}
 size(); addEventListener('resize',size);
 TABS.forEach((t,i)=>{const b=el($('#side'),'button','',null,t);b.dataset.id=ORDER[i];b.onclick=()=>{review=true;show(ORDER[i],true)}});
 el($('#side'),'button','',null,'✓ Xác nhận tham dự').onclick=()=>{shade(false);openRsvp()};
