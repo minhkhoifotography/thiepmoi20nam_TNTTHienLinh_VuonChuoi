@@ -140,6 +140,7 @@ body:has(#p5.on) #nav button{opacity:.6;animation:none}
 #vName span{white-space:nowrap}
 #vName.dai span{white-space:normal;max-width:690px;text-wrap:balance}
 #vName.dai{text-align:center;align-items:center;text-wrap:balance;line-height:1.15;height:56px;top:488px}
+#rsvpMsg{white-space:pre-line}
 </style></head><body>
 <div id="pre" role="status"><img src="assets/logo-20nam.webp" alt="Logo 20 năm Đoàn TNTT Hiển Linh" width="360" height="360"><i></i><span>Đang mở thiệp...</span></div>
 <div id="bar"></div><div id="hint">Chạm màn hình để hiện nhanh • Vuốt để chuyển trang</div>
@@ -150,7 +151,7 @@ body:has(#p5.on) #nav button{opacity:.6;animation:none}
   <form class="card" id="who">
     <h2>Xứ đoàn chúng con có thể xin quý danh được không ạ?</h2>
     <label for="role">Vai trò</label>
-    <select id="role" required><option value="">— Xin chọn —</option><option>Cha</option><option>Soeur</option><option>Thầy</option><option>Trưởng</option><option>Dự Trưởng</option><option>Đoàn sinh</option><option>Anh</option><option>Chị</option><option>Phụ Huynh</option><option>Ân Nhân</option><option>Ca đoàn</option><option>Hội đoàn</option><option>Xứ đoàn</option><option>BĐH Xứ Đoàn</option><option>Hiệp đoàn</option><option>BĐH Hiệp Đoàn</option></select>
+    <select id="role" required><option value="">— Xin chọn —</option><option>Cha</option><option>Soeur</option><option>Thầy</option><option value="Trưởng">Huynh Trưởng</option><option>Dự Trưởng</option><option>Đoàn sinh</option><option>Anh</option><option>Chị</option><option>Phụ Huynh</option><option>Ân Nhân</option><option>Ca đoàn</option><option>Hội đoàn</option><option>Xứ đoàn</option><option>BĐH Xứ Đoàn</option><option>Hiệp đoàn</option><option>BĐH Hiệp Đoàn</option></select>
     <label for="name">Tên thánh, Họ và Tên</label>
     <input id="name" required maxlength="120" autocomplete="name" placeholder="VD: Giuse Nguyễn Văn An">
     <button class="btn">Kính mời vào thiệp</button>
@@ -280,6 +281,7 @@ function build(){
   [0,1,2].forEach(i=>anim(el(S,'div','line',`left:111px;top:${1028+i*31.5}px;font-size:20px;color:#fff`),t+i*.3,1,'type').id='th'+i);
   lines('p5',pick(4,1140,1200),t+1,.3,1,'type'); img('p5','seal',t+1.6,'zoom',1.2); lines('p5',pick(4,1330,1380),t+2,0,1,'type');
   ends.p5=t+3;
+  mungLe();
   // 6. Lưu bút
   img('p6','emblem6',.3,'zoom'); lines('p6',pick(5,210,260),.6,.3,1.2);
   lines('p6',pick(5,390,420),1.3,0,2,'type',{c:'#fff',sh:'3px 3px 0 #805800'});
@@ -298,6 +300,17 @@ function size(){const r=document.documentElement;r.style.setProperty('--k',Math.
 
 function shrink(e,max,base){e.style.fontSize=base+'px';while(e.scrollWidth>max&&base>14)e.style.fontSize=(--base)+'px'}
 /* Đoàn sinh: "trân trọng kính mời" đổi thành "thân mời" */
+/* đổi câu "chương trình mừng bổn mạng" (chữ gốc nằm trong data.js) thành mừng Lễ Chúa Hiển Linh */
+function mungLe(){
+  const c=document.createElement('canvas').getContext('2d');
+  [[/chương\s+trình\s+mừng/i,'Đến hiệp dâng Thánh Lễ tạ ơn mừng Lễ Chúa Hiển Linh'],
+   [/bổn\s+mạng\s+của\s+Đoàn/i,'và chương trình kỷ niệm 20 năm thành lập Xứ đoàn.']].forEach(([cu,moi])=>{
+    const e=[...document.querySelectorAll('#p5 .line')].find(x=>cu.test(x.textContent.normalize('NFC')));if(!e)return;
+    const sp=e.querySelector('span')||e,f=getComputedStyle(sp);c.font=`${f.fontWeight} ${f.fontSize} ${f.fontFamily}`;
+    if(e.dataset.w)e.dataset.w*=c.measureText(moi).width/c.measureText(e.textContent.trim()).width; /* giữ nguyên tỉ lệ chữ */
+    e.querySelectorAll('span').forEach(x=>{if(x!==sp)x.textContent=''});sp.textContent=moi;
+  });
+}
 function loiMoi(than){
   document.querySelectorAll('.line[data-w]').forEach(e=>{
     if(e.dataset.goc){e.innerHTML=e.dataset.goc;e.dataset.w=e.dataset.wGoc;delete e.dataset.goc}
@@ -453,7 +466,7 @@ $('#rsvpForm').onsubmit=async e=>{e.preventDefault();const msg=$('#rsvpMsg'),btn
   fd.append('Vai trò',guest.role);fd.append('Quý danh',guest.name);fd.append('_subject',`RSVP: ${guest.role} ${guest.name} – ${fd.get('Tham dự')}`);
   btn.disabled=true;msg.textContent='Đang gửi…';
   try{await gui(fd);
-    msg.textContent='Xứ đoàn đã nhận được xác nhận. Chúng con cảm ơn ạ!';
+    msg.textContent='Xứ đoàn đã nhận được xác nhận.\nChúng con cảm ơn ạ!';
     e.target.classList.add('xong');e.target.classList.toggle('vang',$('#soNguoi').disabled);$('#rsvp').scrollTop=0;
   }catch{msg.textContent='Chưa gửi được, xin Quý vị thử lại sau ít phút ạ.'}
   btn.disabled=false};
