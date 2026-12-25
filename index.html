@@ -58,11 +58,11 @@ textarea{resize:vertical;min-height:76px}
 /* thiệp mời */
 .role,.name{position:absolute;left:60px;width:690px;text-align:center;font-weight:800;color:#ffe797;white-space:nowrap}
 /* lưu bút */
-#p6{bottom:60px;overflow-y:auto;background:#eee0d0 url(assets/giay-nen.webp) center/cover}
+#p6{bottom:60px;overflow-y:auto;background-color:#eee0d0;background-image:url(assets/nen-luu-but.webp),url(assets/giay-nen.webp);background-position:center top,center top;background-size:min(200%,1040px) auto,min(100%,520px) auto;background-repeat:repeat-x,repeat;background-attachment:local}
 .wrap{width:min(100%,520px);margin:0 auto;padding-bottom:90px}
 .head{position:relative;width:100%;aspect-ratio:810/740;overflow:hidden}
 .head .stage{left:0;top:0;transform:scale(var(--h));transform-origin:0 0;height:740px;box-shadow:none}
-.head .bg{height:1440px}
+.head .bg{display:none}
 #form,.sent{width:calc(100% - 32px);max-width:420px;margin:14px auto 0}
 #form{position:relative}
 .quill{position:absolute;right:-6px;top:-50px;width:74px;pointer-events:none}
