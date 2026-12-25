@@ -357,6 +357,10 @@ document.querySelectorAll('#p6 .line').forEach(e=>{const y=parseFloat(e.style.to
 const doan=[...document.querySelectorAll('#p2 .line[data-w]')].filter(e=>parseFloat(e.style.top)>500);
 if(doan.length){const trai=Math.min(...doan.map(e=>parseFloat(e.style.left))),phai=Math.max(...doan.map(e=>parseFloat(e.style.left)+ +e.dataset.w));
   doan.forEach(e=>e.style.left=parseFloat(e.style.left)+405-(trai+phai)/2+'px')}
+/* trang Ngày xửa ngày xưa: logo + tên đoàn vào giữa lớp trời, tiêu đề vào giữa lớp giấy xanh */
+const LEN=13, XUONG=14;
+document.querySelectorAll('#p2 .line, #p2 img[src$="emblem2.webp"]').forEach(e=>{const y=parseFloat(e.style.top);
+  if(y<260)e.style.top=y-LEN+'px';else if(y>300&&y<440)e.style.top=y+XUONG+'px'});
 size(); addEventListener('resize',size);
 TABS.forEach((t,i)=>{const b=el($('#side'),'button','',null,t);b.dataset.id=ORDER[i];b.onclick=()=>{review=true;show(ORDER[i],true)}});
 el($('#side'),'button','',null,'✓ Xác nhận tham dự').onclick=()=>{shade(false);openRsvp()};
