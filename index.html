@@ -112,8 +112,9 @@ textarea{resize:vertical;min-height:76px}
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){body:has(#p1.on,#p2.on,#p3.on,#p4.on,#p5.on)::after{content:'Xin xoay dọc điện thoại để xem thiệp ạ';position:fixed;inset:0;z-index:35;background:#041a3d;color:#ffe797;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px}}
 /* trang thiệp mời: đưa khung nền về đúng giữa */
 #p5 .bg{transform:translateX(8px) scale(1.02)}
+#pre img{width:min(82vw,52vh,380px);height:auto}
 </style></head><body>
-<div id="pre" role="status"><img src="assets/logo.webp" alt="" width="120"><i></i><span>Đang mở thiệp...</span></div>
+<div id="pre" role="status"><img src="assets/logo-20nam.webp" alt="Logo 20 năm Đoàn TNTT Hiển Linh" width="360" height="360"><i></i><span>Đang mở thiệp...</span></div>
 <div id="bar"></div><div id="hint">Chạm màn hình để hiện nhanh • Vuốt để chuyển trang</div>
 <audio id="au" loop autoplay preload="auto"></audio>
 
@@ -281,9 +282,10 @@ function loiMoi(than){
   fit();
 }
 function personalise(){
-  const {role,name}=guest; loiMoi(role==='Đoàn sinh'); $('#vRole').textContent=role; $('#vName').textContent=name.toLocaleUpperCase('vi'); shrink($('#vName'),690,32);
+  const {role,name}=guest; loiMoi(role==='Đoàn sinh'); /* cách xưng trên thiệp; vai trò không có ở đây thì giữ nguyên */
+  const xung={'Cha':'Linh mục','Soeur':'Quý Soeur','Phụ Huynh':'Quý Phụ Huynh','Ân Nhân':'Quý Ân Nhân','BĐH Hiệp Đoàn':'Ban Điều Hành Hiệp Đoàn','BĐH Xứ Đoàn':'Ban Điều Hành Xứ Đoàn'}[role]||role; $('#vRole').textContent=xung; $('#vName').textContent=name.toLocaleUpperCase('vi'); shrink($('#vName'),690,32);
   const c=document.createElement('canvas').getContext('2d');c.font='20px OS';
-  const out=[''];`Sự hiện diện và lời cầu nguyện của ${role.replace(/ /g,'\u00a0')} là niềm vinh dự và là nguồn động viên quý báu nhất cho Đoàn Thiếu Nhi chúng con trên hành trình đức tin.`.split(' ').forEach(w=>{const i=out.length-1,n=(out[i]+' '+w).trim();if(c.measureText(n).width>600&&out.length<3)out.push(w);else out[i]=n});
+  const out=[''];`Sự hiện diện và lời cầu nguyện của ${xung.replace(/ /g,'\u00a0')} là niềm vinh dự và là nguồn động viên quý báu nhất cho Đoàn Thiếu Nhi chúng con trên hành trình đức tin.`.split(' ').forEach(w=>{const i=out.length-1,n=(out[i]+' '+w).trim();if(c.measureText(n).width>600&&out.length<3)out.push(w);else out[i]=n});
   [0,1,2].forEach(i=>$('#th'+i).textContent=out[i]||'');
 }
 
