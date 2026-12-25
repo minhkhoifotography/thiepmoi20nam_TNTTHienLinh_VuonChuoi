@@ -110,6 +110,8 @@ textarea{resize:vertical;min-height:76px}
 @media (max-width:359px){#nav{gap:4px}#nav button{padding:0 8px;font-size:12px}.fab{width:38px;height:38px;bottom:11px}#mute{left:6px}#menu{right:6px}}
 /* điện thoại xoay ngang thì chữ quá nhỏ: nhắc xoay dọc */
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){body:has(#p1.on,#p2.on,#p3.on,#p4.on,#p5.on)::after{content:'Xin xoay dọc điện thoại để xem thiệp ạ';position:fixed;inset:0;z-index:35;background:#041a3d;color:#ffe797;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px}}
+/* trang thiệp mời: đưa khung nền về đúng giữa */
+#p5 .bg{transform:translateX(8px) scale(1.02)}
 </style></head><body>
 <div id="pre" role="status"><img src="assets/logo.webp" alt="" width="120"><i></i><span>Đang mở thiệp...</span></div>
 <div id="bar"></div><div id="hint">Chạm màn hình để hiện nhanh • Vuốt để chuyển trang</div>
@@ -317,7 +319,10 @@ au.onplaying=()=>{icon(true);clearInterval(fade);au.volume=0;const t0=Date.now()
 au.onpause=()=>icon(false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)au.pause();else play()});
 
-build(); size(); addEventListener('resize',size);
+build();
+/* trang thiệp mời: logo và tên đoàn lệch trái so với tiêu đề */
+document.querySelectorAll('#p5 .line, #p5 img[src$="emblem5.webp"]').forEach(e=>{if(parseFloat(e.style.top)<200)e.style.left=parseFloat(e.style.left)+11+'px'});
+size(); addEventListener('resize',size);
 TABS.forEach((t,i)=>{const b=el($('#side'),'button','',null,t);b.dataset.id=ORDER[i];b.onclick=()=>{review=true;show(ORDER[i],true)}});
 el($('#side'),'button','',null,'✓ Xác nhận tham dự').onclick=()=>{shade(false);openRsvp()};
 el($('#side'),'button','',null,'✎ Đổi quý danh').onclick=()=>{show('ask')};
