@@ -134,6 +134,12 @@ body:has(#p5.on) #nav button{opacity:.6;animation:none}
 @media (prefers-reduced-motion:reduce){#pre img,#rsvpForm.xong .cam{animation:none}}
 /* trang lưu bút: dấu chấm đầu dòng */
 #p6 .line.cham::before{content:'';position:absolute;left:-17px;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:#ffe7b8}
+/* trang bìa mới */
+#p1 .stage{background:#f6efe4}
+/* tên dài (xứ đoàn, hội đoàn...) được xuống 2 dòng */
+#vName span{white-space:nowrap}
+#vName.dai span{white-space:normal;max-width:690px;text-wrap:balance}
+#vName.dai{text-align:center;align-items:center;text-wrap:balance;line-height:1.15;height:56px;top:488px}
 </style></head><body>
 <div id="pre" role="status"><img src="assets/logo-20nam.webp" alt="Logo 20 năm Đoàn TNTT Hiển Linh" width="360" height="360"><i></i><span>Đang mở thiệp...</span></div>
 <div id="bar"></div><div id="hint">Chạm màn hình để hiện nhanh • Vuốt để chuyển trang</div>
@@ -146,7 +152,7 @@ body:has(#p5.on) #nav button{opacity:.6;animation:none}
     <label for="role">Vai trò</label>
     <select id="role" required><option value="">— Xin chọn —</option><option>Cha</option><option>Soeur</option><option>Thầy</option><option>Trưởng</option><option>Dự Trưởng</option><option>Đoàn sinh</option><option>Anh</option><option>Chị</option><option>Phụ Huynh</option><option>Ân Nhân</option><option>Ca đoàn</option><option>Hội đoàn</option><option>Xứ đoàn</option><option>BĐH Xứ Đoàn</option><option>Hiệp đoàn</option><option>BĐH Hiệp Đoàn</option></select>
     <label for="name">Tên thánh, Họ và Tên</label>
-    <input id="name" required maxlength="70" autocomplete="name" placeholder="VD: Giuse Nguyễn Văn An">
+    <input id="name" required maxlength="120" autocomplete="name" placeholder="VD: Giuse Nguyễn Văn An">
     <button class="btn">Kính mời vào thiệp</button>
   </form>
 </section>
@@ -235,13 +241,10 @@ function dot(id,x,y,t,c='#fff',hollow){anim(el(stage(id),'i','dot',`left:${x}px;
 
 function build(){
   ORDER.forEach((id,i)=>{const b=el(stage(id),'img','bg');b.src=`assets/bg${id[1]}.jpg`;b.alt=''});
-  // 1. Trang chủ
-  img('p1','emblem1',.4,'zoom');
-  lines('p1',pick(0,340,420),1.2,.5,1.4);
-  lines('p1',pick(0,480,600),2.3,.8,1.8,'type');
-  lines('p1',pick(0,620,660),4,0,1.4);
-  img('p1','logo',4.6,'zoom');
-  lines('p1',pick(0,1000,1140),5.2,.1,1.2);
+  // 1. Trang chủ: ảnh bìa thiết kế sẵn, hiện dần từng phần từ trên xuống
+  $('#p1 .bg').remove();
+  [[0,22.5,.3,'up'],[22.5,36.7,1.2,'zoom'],[36.7,46.7,2.1,'up'],[46.7,100,3,'zoom']].forEach(([tren,duoi,t,fx])=>{
+    const e=el(stage('p1'),'img','bg bia',`clip-path:inset(${tren}% 0 ${100-duoi}% 0)`);e.src='assets/bia-moi.jpg';e.alt='';anim(e,t,1.6,fx)});
   ends.p1=6;
   // 2. Ngày xửa ngày xưa
   img('p2','emblem2',.5,'zoom'); lines('p2',pick(1,150,230),1.2,.5,1.4);
@@ -308,6 +311,13 @@ function loiMoi(than){
   });
   fit();
 }
+function vuaTen(e){
+  const s=e.firstChild;e.classList.remove('dai');let co=32;e.style.fontSize=co+'px';
+  while(s.offsetWidth>690&&co>26)e.style.fontSize=(--co)+'px';
+  if(s.offsetWidth<=690)return;
+  e.classList.add('dai');co=26;e.style.fontSize=co+'px';
+  while((s.offsetHeight>e.clientHeight+2||s.scrollWidth>690)&&co>16)e.style.fontSize=(--co)+'px';
+}
 function personalise(){
   const {role,name}=guest; loiMoi(role==='Đoàn sinh');   /* dòng trên tên (tren) và câu "lời cầu nguyện của ..." (xung); không có ở đây thì chọn sao ra vậy */
   const bang={'Dự Trưởng':['Dự Trưởng','Quý Dự Trưởng'],'Anh':['Anh','Quý Ân Nhân'],'Chị':['Chị','Quý Ân Nhân'],
@@ -316,6 +326,7 @@ function personalise(){
     'BĐH Xứ Đoàn':['Ban Điều Hành Xứ Đoàn','Ban Điều Hành Xứ Đoàn'],'BĐH Hiệp Đoàn':['Ban Điều Hành Hiệp Đoàn','Ban Điều Hành Hiệp Đoàn']};
   const [tren,xung]=bang[role]||[role,role];
   $('#vRole').textContent=tren;
+  const vn=document.createElement('span');vn.textContent=name;$('#vName').replaceChildren(vn);vuaTen($('#vName'));
   const c=document.createElement('canvas').getContext('2d');c.font='20px OS';
   const out=[''];`Sự hiện diện và lời cầu nguyện của ${xung.replace(/ /g,'\u00a0')} là niềm vinh dự và là nguồn động viên quý báu nhất cho Đoàn Thiếu Nhi chúng con trên hành trình đức tin.`.split(' ').forEach(w=>{const i=out.length-1,n=(out[i]+' '+w).trim();if(c.measureText(n).width>600&&out.length<3)out.push(w);else out[i]=n});
   [0,1,2].forEach(i=>$('#th'+i).textContent=out[i]||'');
@@ -457,7 +468,7 @@ addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0]
   if(dx>0)$('#prev').click();else if(cur!=='p6')$('#next').click()},{passive:true});
 
 const fonts=document.fonts.load('20px Lobster','Thiệp ả').then(()=>Promise.all(['300','400','700','800','italic 400','italic 700'].map(w=>document.fonts.load(w+' 20px OS','aệ')))).catch(()=>{});
-const bg=$('#p1 .bg').decode().catch(()=>{});
+const bg=$('#p1 .bia').decode().catch(()=>{});
 let started=false;
 const start=()=>{if(started)return;started=true;fit();
   /* màn mở đầu: chạm để bật nhạc, hỏi quý danh, rồi mới tới trang bìa */
