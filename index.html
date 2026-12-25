@@ -351,7 +351,7 @@ document.querySelectorAll('#p5 .line[data-w]').forEach(e=>{const y=parseFloat(e.
   if(/(Vào lúc|Tại)\s*:/.test(e.textContent)){e.querySelectorAll('span').forEach(sp=>sp.style.fontSize=parseFloat(sp.style.fontSize)*1.1+'px');e.dataset.w*=1.1}
   else if(y>280&&y<420){delete e.dataset.w}});
 /* trang lưu bút: đưa tiêu đề và đoạn văn lên gọn trong mảng đỏ */
-document.querySelectorAll('#p6 .line').forEach(e=>{const y=parseFloat(e.style.top);if(y<330)return;
+document.querySelectorAll('#p6 .line').forEach(e=>{const y=parseFloat(e.style.top);if(y<330){e.style.top=y-20+'px';return} /* 2 dòng tên đoàn: số càng lớn càng kéo lên cao */
   e.style.top=y-22+'px';if(/^\s*Một /.test(e.textContent)){e.classList.add('cham');e.textContent.trim()&&(e.style.overflow='visible')}});
 size(); addEventListener('resize',size);
 TABS.forEach((t,i)=>{const b=el($('#side'),'button','',null,t);b.dataset.id=ORDER[i];b.onclick=()=>{review=true;show(ORDER[i],true)}});
