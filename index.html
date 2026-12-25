@@ -312,7 +312,7 @@ function personalise(){
   const {role,name}=guest; loiMoi(role==='Đoàn sinh');   /* dòng trên tên (tren) và câu "lời cầu nguyện của ..." (xung); không có ở đây thì chọn sao ra vậy */
   const bang={'Dự Trưởng':['Dự Trưởng','Quý Dự Trưởng'],'Anh':['Anh','Quý Ân Nhân'],'Chị':['Chị','Quý Ân Nhân'],
     'Phụ Huynh':['Phụ Huynh em','Quý Phụ Huynh'],'Ân Nhân':['Quý Ân Nhân','Quý Ân Nhân'],
-    'Ca đoàn':['Đại diện Ca đoàn','Đại diện Ca đoàn'],'Hội đoàn':['Đại diện Hội đoàn','Đại diện Hội đoàn'],
+    'Ca đoàn':['Đại diện','Đại diện Ca đoàn'],'Hội đoàn':['Đại diện','Đại diện Hội đoàn'], /* tên hội/ca đoàn nằm ngay dưới chữ Đại diện */
     'BĐH Xứ Đoàn':['Ban Điều Hành Xứ Đoàn','Ban Điều Hành Xứ Đoàn'],'BĐH Hiệp Đoàn':['Ban Điều Hành Hiệp Đoàn','Ban Điều Hành Hiệp Đoàn']};
   const [tren,xung]=bang[role]||[role,role];
   $('#vRole').textContent=tren;
@@ -388,10 +388,11 @@ $('#shade').onclick=()=>shade(false);
 // trang bìa: tự chuyển, hoặc chạm để qua ngay
 $('#p1').onclick=()=>show('p2',review&&seen.has('p2'));
 /* gợi ý ghi tên đầy đủ, theo vai trò */
-$('#role').onchange=()=>{const r=$('#role').value,nhom=['Ca đoàn','Hội đoàn','Xứ đoàn','Hiệp đoàn'].includes(r),ph=r==='Phụ Huynh';
-  $('label[for=name]').textContent=nhom?'Tên đơn vị, Giáo xứ':ph?'Tên thánh, Họ và Tên của em':'Tên thánh, Họ và Tên';
-  $('#name').placeholder=nhom?'VD: Cêcilia, Giáo xứ Vườn Chuối':'VD: Giuse Nguyễn Văn An';
-  $('#name').autocomplete=nhom||ph?'off':'name'};
+const O_TEN={'Ca đoàn':['Tên ca đoàn','VD: Ca đoàn Cêcilia'],'Hội đoàn':['Tên hội đoàn','VD: Hội Các Bà Mẹ Công Giáo'],
+  'Xứ đoàn':['Tên xứ đoàn, Giáo xứ','VD: Xứ đoàn Hiển Linh, Giáo xứ Vườn Chuối'],'Hiệp đoàn':['Tên hiệp đoàn','VD: Hiệp đoàn ...'],
+  'Phụ Huynh':['Tên thánh, Họ và Tên của em','VD: Giuse Nguyễn Văn An']};
+$('#role').onchange=()=>{const r=$('#role').value,[nhan,goiY]=O_TEN[r]||['Tên thánh, Họ và Tên','VD: Giuse Nguyễn Văn An'];
+  $('label[for=name]').textContent=nhan;$('#name').placeholder=goiY;$('#name').autocomplete=O_TEN[r]?'off':'name'};
 $('#who').onsubmit=e=>{e.preventDefault();const name=$('#name').value.trim();if(!name){$('#name').value='';$('#name').reportValidity();return}
   guest={role:$('#role').value,name};try{localStorage.removeItem('khach')}catch{}personalise();$('#menu').style.display='block';review=false;show('p1')};
 $('#prev').onclick=()=>{review=true;show(ORDER[ORDER.indexOf(cur)-1],true)};
