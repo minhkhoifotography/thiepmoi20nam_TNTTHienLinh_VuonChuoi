@@ -260,7 +260,12 @@ function build(){
   // 4. Lời tri ân – chữ chạy từng dòng
   img('p4','emblem4',.4,'zoom'); lines('p4',pick(3,170,230),1,.4,1.2);
   lines('p4',pick(3,330,360),2,0,2,'type');
-  t=lines('p4',pick(3,390,1300),4,1.1,1.2,'type'); ends.p4=t+.5;
+  /* lời tri ân: hiện từng chữ một. NHIP càng nhỏ chữ chạy càng nhanh */
+  const NHIP=.24; t=4;
+  pick(3,390,1300).forEach(L=>{const e=line('p4',L,0,0,'type');e.classList.remove('a');
+    e.querySelectorAll('span').forEach(sp=>{const chu=sp.textContent.split(/( +)/);sp.textContent='';
+      chu.forEach(c=>{if(!c.trim()){sp.append(c);return}anim(el(sp,'span','',null,c),t,.8,'type');t+=NHIP})})});
+  ends.p4=t+.5;
   // 5. Thiệp mời
   const S=stage('p5');
   img('p5','emblem5',.4,'zoom'); lines('p5',pick(4,100,200),1,.4,1.2);
